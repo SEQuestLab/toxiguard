@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ToxiGuard</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+           margin: 16px; min-width: 320px; max-width: 440px; }
+    h1 { font-size: 15px; margin: 0 0 12px; }
+    h2 { font-size: 13px; margin: 18px 0 6px; }
+    label { display: block; margin: 10px 0; }
+    input[type="text"], input[type="password"] { width: 100%; box-sizing: border-box; padding: 6px; font: inherit; }
+    .key-row { display: flex; gap: 6px; }
+    .key-row input { flex: 1; }
+    #status { font-size: 12px; margin-top: 10px; min-height: 1.2em; }
+    p.note { font-size: 12px; opacity: .75; margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <h1>ToxiGuard</h1>
+  <label><input type="checkbox" id="enabled"> Check my comments before posting</label>
+  <label><input type="checkbox" id="suggest"> Suggest a milder wording (uses your OpenAI key)</label>
+
+  <h2>Your OpenAI API key (optional)</h2>
+  <div class="key-row">
+    <input type="password" id="openaiKey" placeholder="sk-…" autocomplete="off" spellcheck="false">
+    <button id="toggleKey" type="button">Show</button>
+    <button id="clearKey" type="button">Remove</button>
+  </div>
+  <p class="note">Stored only in this browser on this device (not synced, not visible to websites) and sent only to
+    api.openai.com when a draft is flagged. Suggestions are billed to your OpenAI account. Without a key, you still get
+    the warning, without a suggested wording.</p>
+  <label>OpenAI model
+    <input type="text" id="model" spellcheck="false">
+  </label>
+
+  <h2>Toxicity classifiers (run in your browser)</h2>
+  <label>Toxic-language model (Hugging Face)
+    <input type="text" id="toxicityModel" spellcheck="false">
+  </label>
+  <label>Contributor-target model (Hugging Face)
+    <input type="text" id="targetModel" spellcheck="false">
+  </label>
+  <p class="note">Downloaded once (about 250 MB) and cached by your browser. Your drafts are scored on your device and
+    are not sent anywhere for this.</p>
+
+  <button id="save">Save</button> <button id="download">Download / test models</button>
+  <div id="status"></div>
+  <script src="options.js"></script>
+</body>
+</html>
