@@ -17,16 +17,62 @@ Requirements: a recent version of Google Chrome (or another Chromium browser suc
 2. **Open the extensions page.** Go to `chrome://extensions` in the address bar.
 3. **Turn on Developer mode** with the switch in the top-right corner.
 4. **Click "Load unpacked"** and select the `extension/` folder (the folder that contains `manifest.json`).
-5. **Pin it (optional).** Click the puzzle icon in the toolbar and pin **ToxiGuard**.
-6. **Set it up.** Click the ToxiGuard icon to open its settings:
-   - Click **Download / test models**. The first time, about 250 MB is downloaded from Hugging Face and cached by
-     the browser; this takes up to a minute.
-   - Optionally paste **your own OpenAI API key** to get suggested rewordings. It is stored only on this device.
-7. **Try it.** Write a comment on a GitHub issue or pull request and click **Comment** (or press Ctrl/Cmd+Enter).
-   If the comment is flagged, a private dialog lets you **Use suggestion**, **Keep editing**, or **Post anyway**.
+5. **Pin it to the toolbar.** Click the puzzle icon (🧩) at the top right of Chrome, then the pin next to
+   **ToxiGuard**. The green shield icon now appears in the toolbar.
+6. **Download the models.** Open the settings (see below) and click **Download / test models**. The first time,
+   about 250 MB is downloaded from Hugging Face and cached by the browser; this takes up to a minute. Wait until it says
+   **Models are ready.**
+7. **Try it.** Write a comment on a GitHub issue or pull request (use a test repository) and click **Comment** (or
+   press Ctrl/Cmd+Enter). If the comment is flagged, a private dialog lets you **Use suggestion**, **Keep editing**,
+   or **Post anyway**.
 
-To update after changing the code, click the reload arrow on the ToxiGuard card in `chrome://extensions`.
-To remove it, click **Remove** on the same card.
+### Open the settings
+
+Any of these opens the same settings page:
+
+- Click the ToxiGuard shield icon in the toolbar (or the puzzle icon 🧩, then **ToxiGuard**).
+- In `chrome://extensions`, click **Details** on the ToxiGuard card, then **Extension options** near the bottom.
+- Paste `chrome-extension://<extension ID>/options.html` into the address bar, using the ID shown on the ToxiGuard
+  card in `chrome://extensions`.
+
+### Add your OpenAI API key (optional)
+
+Without a key, ToxiGuard still warns you; with a key, it also suggests a more constructive wording.
+
+1. Create a key at <https://platform.openai.com/api-keys> (it starts with `sk-`). Your OpenAI account needs billing
+   set up; suggestions are billed to you.
+2. In the settings, paste it into **Your OpenAI API key (optional)**.
+3. Check that **Suggest a milder wording (uses your OpenAI key)** is ticked (it is by default).
+4. Click **Save**. The status line confirms it.
+
+The key is stored only in this browser profile on this device (not synced, not visible to websites) and sent only to
+`api.openai.com` when a comment is flagged. **Remove** next to the key field deletes it.
+
+### Settings at a glance
+
+| Setting | What it does |
+|---|---|
+| Check my comments before posting | Turns ToxiGuard on or off |
+| Suggest a milder wording | Asks OpenAI for a rewording of flagged comments (needs a key) |
+| Your OpenAI API key | Your own key; stored on this device only |
+| OpenAI model | Model used for suggestions (default `gpt-5-nano`) |
+| Toxic-language / Contributor-target model | Hugging Face model ids of the classifiers (leave the defaults) |
+
+### Update or remove
+
+- After changing the code, click the reload arrow (↻) on the ToxiGuard card in `chrome://extensions`, then reload
+  any open GitHub tabs.
+- To uninstall, click **Remove** on the same card. This also deletes the stored key.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| No warning appears | Make sure **Check my comments before posting** is ticked, the models finished downloading, and you reloaded the GitHub tab after installing or reloading ToxiGuard. |
+| "Toxicity models are still downloading" notice | The first download is still running or failed; open the settings and click **Download / test models** again. |
+| Warning appears but no suggestion | Add a key, tick **Suggest a milder wording**, and click **Save**. Check that your OpenAI account has billing enabled. |
+| "Load unpacked" shows a manifest error | You selected the wrong folder; select `extension/`, the one that contains `manifest.json`. |
+| Something else | In `chrome://extensions`, click **service worker** on the ToxiGuard card to open its console and look for errors. |
 
 ## How it works
 
