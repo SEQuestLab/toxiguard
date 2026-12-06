@@ -1,6 +1,6 @@
-# Chrome Web Store submission: ToxiGuard 1.0.0
+# Chrome Web Store submission: ToxiGuard 1.0.1
 
-Upload `store/toxiguard-1.0.0.zip` in the Chrome Web Store Developer Dashboard, then copy the fields below.
+Upload `store/toxiguard-1.0.1.zip` in the Chrome Web Store Developer Dashboard, then copy the fields below.
 
 ## Store listing tab
 

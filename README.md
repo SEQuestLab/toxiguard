@@ -16,8 +16,8 @@ Requirements: a recent version of Google Chrome (or another Chromium browser suc
 2. **Open the extensions page.** Go to `chrome://extensions` in the address bar.
 3. **Turn on Developer mode** with the switch in the top-right corner.
 4. **Load ToxiGuard.** Click **Load unpacked** and select the `extension/` folder (the one that contains
-   `manifest.json`). Or, if you have `toxiguard-1.0.0.zip`, unzip it and drag the unzipped folder onto the
-   `chrome://extensions` page (Chrome cannot install the `.zip` file itself). A **ToxiGuard 1.0.0** card appears.
+   `manifest.json`). Or, if you have `toxiguard-1.0.1.zip`, unzip it and drag the unzipped folder onto the
+   `chrome://extensions` page (Chrome cannot install the `.zip` file itself). A **ToxiGuard 1.0.1** card appears.
 5. **Open the settings.** On the ToxiGuard card, click **Details**, scroll to the bottom, and click
    **Extension options** (↗).
 6. **Add your OpenAI API key (optional).** Without a key, ToxiGuard still warns you; with a key, it also suggests a

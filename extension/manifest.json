@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ToxiGuard",
   "short_name": "ToxiGuard",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Checks your GitHub comments for toxic language before you post them, in your browser, and suggests a more constructive wording.",
   "icons": {
     "16": "icons/icon16.png",
