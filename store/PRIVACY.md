@@ -12,7 +12,8 @@ toxic language and, if you choose, suggests a more constructive wording.
   sent anywhere.
 - **Your OpenAI API key (optional).** If you enter one, it is stored only in your browser on this device
   (`chrome.storage.local`). It is not synced, not visible to websites, and not sent to us.
-- **Your settings** (on/off switches, model names) are stored with Chrome's extension storage.
+- **Your settings** (on/off switches, model names, thresholds) are stored with Chrome's extension storage. A custom
+  suggestion prompt, if you write one, is stored only in your browser on this device.
 
 ## What leaves your browser
 

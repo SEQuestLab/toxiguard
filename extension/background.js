@@ -4,36 +4,9 @@
 // - For toxic drafts, a milder wording is requested directly from OpenAI with the user's OWN API key, which is stored
 //   only on this device (chrome.storage.local) and sent only to api.openai.com. Without a key, no suggestion is made.
 
-const SETTINGS = {
-  enabled: true,
-  suggest: true,
-  model: "gpt-5-nano",
-  toxicityModel: "quest-lab/oss-toxicity-roberta",
-  targetModel: "quest-lab/oss-contributor-target-roberta",
-  toxicityThreshold: 0.35,
-  targetThreshold: 0.5,
-};
+importScripts("defaults.js"); // DEFAULTS, DEFAULT_PROMPT
+
 const CHECK_TIMEOUT_MS = 15000; // first use downloads the models; do not block posting meanwhile
-
-const REWRITE_PROMPT = `You edit open-source discussion comments so that they are respectful and constructive.
-
-Rewrite the COMMENT so that it contains no toxic language: insults, profanity aimed at people, contempt, sarcasm
-aimed at people, and attacks on anyone's competence, motives, or effort. Keep everything else as the author wrote it,
-using the author's own words and order wherever possible.
-
-Strict rules:
-- Keep every technical point, factual statement, request, and question that the author made, with the same meaning.
-  When a sentence mixes toxic language with such content, change only the toxic words and keep the rest.
-- Restate each toxic part constructively instead of deleting it: express the frustration, disagreement, or criticism
-  behind it as a respectful statement about the work, the behaviour, or the author's own view or feelings.
-- Always return a suggestion, even when the COMMENT is only an insult or attack: then write a short, respectful
-  statement of the concern or feeling the COMMENT expresses.
-- Do not add anything the COMMENT does not express: no new information, technical details, reasons, requests,
-  suggestions, offers of help, greetings, thanks, apologies, or explanations.
-- Keep code, links, @-mentions, and references unchanged. Write in the same language as the COMMENT.
-- Keep the suggestion about as long as the COMMENT; never make it much longer.
-
-Return JSON with "suggestion" (the rewritten comment, never empty) and "reason" (under 25 words: what was changed).`;
 
 const REWRITE_SCHEMA = {
   type: "json_schema", name: "milder_comment", strict: true,
@@ -67,15 +40,15 @@ const withTimeout = (promise, ms, label) => Promise.race([
 ]);
 
 // ---- milder wording with the user's own OpenAI key ---------------------------------------------------------------
-async function suggestMilder(text, apiKey, model) {
+async function suggestMilder(text, apiKey, { model, reasoningEffort, prompt }) {
   const res = await fetch("https://api.openai.com/v1/responses", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({
       model,
-      reasoning: { effort: "low" },
+      ...(reasoningEffort ? { reasoning: { effort: reasoningEffort } } : {}), // omitted for non-reasoning models
       text: { format: REWRITE_SCHEMA },
-      input: [{ role: "system", content: REWRITE_PROMPT }, { role: "user", content: `COMMENT:\n${text}` }],
+      input: [{ role: "system", content: prompt }, { role: "user", content: `COMMENT:\n${text}` }],
     }),
   });
   const data = await res.json();
@@ -103,21 +76,26 @@ function finalizeSuggestion(text, { suggestion, reason }) {
 
 // ---- checking a draft --------------------------------------------------------------------------------------------
 async function checkDraft(text) {
-  const cfg = await chrome.storage.sync.get(SETTINGS);
+  const cfg = await chrome.storage.sync.get(DEFAULTS);
   if (!cfg.enabled) return { skipped: true };
   const result = await withTimeout(toOffscreen({
     type: "classify", text, toxicityModel: cfg.toxicityModel, targetModel: cfg.targetModel,
     toxicityThreshold: cfg.toxicityThreshold, targetThreshold: cfg.targetThreshold,
   }), CHECK_TIMEOUT_MS, "The toxicity models are still downloading (first use)");
+  // Only warn about contributor-directed toxicity if the user chose so; other toxic comments post as usual and are
+  // never sent to OpenAI.
+  if (cfg.flagScope === "contributor" && !result.contributor_directed) result.toxic = false;
   result.suggestion = null;
   result.reason = null;
   if (result.toxic && cfg.suggest) {
-    const { openaiKey } = await chrome.storage.local.get({ openaiKey: "" });
+    const { openaiKey, customPrompt } = await chrome.storage.local.get({ openaiKey: "", customPrompt: "" });
     if (!openaiKey) {
       result.reason = "Add your OpenAI API key in the extension settings to get a suggested wording.";
     } else {
       try {
-        const { suggestion, reason } = finalizeSuggestion(text, await suggestMilder(text, openaiKey, cfg.model));
+        const { suggestion, reason } = finalizeSuggestion(text, await suggestMilder(text, openaiKey, {
+          model: cfg.model, reasoningEffort: cfg.reasoningEffort, prompt: customPrompt.trim() || DEFAULT_PROMPT,
+        }));
         result.suggestion = suggestion;
         result.reason = reason;
       } catch (err) {
@@ -129,7 +107,7 @@ async function checkDraft(text) {
 }
 
 async function warmup() {
-  const cfg = await chrome.storage.sync.get(SETTINGS);
+  const cfg = await chrome.storage.sync.get(DEFAULTS);
   return toOffscreen({ type: "warmup", toxicityModel: cfg.toxicityModel, targetModel: cfg.targetModel });
 }
 

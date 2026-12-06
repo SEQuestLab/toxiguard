@@ -10,7 +10,13 @@
     h1 { font-size: 15px; margin: 0 0 12px; }
     h2 { font-size: 13px; margin: 18px 0 6px; }
     label { display: block; margin: 10px 0; }
-    input[type="text"], input[type="password"] { width: 100%; box-sizing: border-box; padding: 6px; font: inherit; }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%; box-sizing: border-box; padding: 6px; font: inherit; }
+    textarea { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 180px; resize: vertical; }
+    .row { display: flex; gap: 8px; }
+    .row label { flex: 1; }
+    details { margin: 18px 0 10px; }
+    summary { font-weight: 600; font-size: 13px; cursor: pointer; }
     .key-row { display: flex; gap: 6px; }
     .key-row input { flex: 1; }
     #status { font-size: 12px; margin-top: 10px; min-height: 1.2em; }
@@ -21,6 +27,12 @@
   <h1>ToxiGuard</h1>
   <label><input type="checkbox" id="enabled"> Check my comments before posting</label>
   <label><input type="checkbox" id="suggest"> Suggest a milder wording (uses your OpenAI key)</label>
+  <label>Warn me about
+    <select id="flagScope">
+      <option value="all">All toxic comments (default)</option>
+      <option value="contributor">Only toxicity directed at another contributor</option>
+    </select>
+  </label>
 
   <h2>Your OpenAI API key (optional)</h2>
   <div class="key-row">
@@ -34,6 +46,15 @@
   <label>OpenAI model
     <input type="text" id="model" spellcheck="false">
   </label>
+  <label>Reasoning effort
+    <select id="reasoningEffort">
+      <option value="minimal">minimal</option>
+      <option value="low">low (default)</option>
+      <option value="medium">medium</option>
+      <option value="high">high</option>
+      <option value="">none (model without reasoning, e.g. gpt-4.1-mini)</option>
+    </select>
+  </label>
 
   <h2>Toxicity classifiers (run in your browser)</h2>
   <label>Toxic-language model (Hugging Face)
@@ -44,9 +65,30 @@
   </label>
   <p class="note">Downloaded once (about 250 MB) and cached by your browser. Your drafts are scored on your device and
     are not sent anywhere for this.</p>
+  <div class="row">
+    <label>Toxicity threshold
+      <input type="number" id="toxicityThreshold" min="0" max="1" step="0.01">
+    </label>
+    <label>Contributor-target threshold
+      <input type="number" id="targetThreshold" min="0" max="1" step="0.01">
+    </label>
+  </div>
+  <p class="note">A comment is flagged when its toxicity score (0–1) reaches the toxicity threshold. Lower = stricter.</p>
+
+  <details id="promptSection">
+    <summary>Suggestion prompt</summary>
+    <p class="note">The instructions sent to OpenAI with a flagged comment. ToxiGuard's built-in prompt is used unless you
+      change it. The reply is always returned as a suggestion plus a short reason, and suggestions much longer than the
+      original comment are discarded.</p>
+    <textarea id="prompt" spellcheck="false"></textarea>
+    <p class="note" id="promptState"></p>
+    <button id="resetPrompt" type="button">Restore built-in prompt</button>
+  </details>
 
   <button id="save">Save</button> <button id="download">Download / test models</button>
+  <button id="resetAll" type="button">Reset all to defaults</button>
   <div id="status"></div>
+  <script src="defaults.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

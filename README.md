@@ -38,19 +38,25 @@ Requirements: a recent version of Google Chrome (or another Chromium browser suc
 Optional: to keep ToxiGuard in the toolbar, turn on **Pin to toolbar** on the same Details page (or click the puzzle
 icon 🧩 and pin **ToxiGuard**).
 
-## Files
+## Customise the prompt and settings
 
-| Path | Purpose |
-|---|---|
-| `extension/manifest.json` | Manifest V3 definition |
-| `extension/content.js` | Intercepts comment submission on github.com and shows the dialog |
-| `extension/background.js` | Coordinates checks; requests a suggestion with the user's own OpenAI key |
-| `extension/offscreen.html`, `offscreen.js` | Runs the two classifiers in the browser |
-| `extension/cleaning.js` | Comment cleaning (same as the training data) |
-| `extension/options.html`, `options.js` | Settings popup (OpenAI key, model ids) |
-| `extension/lib/` | transformers.js 3.7.6 and ONNX Runtime WebAssembly, bundled (extensions cannot load remote code) |
-| `extension/icons/` | Extension icons (source: `store/icon.svg`) |
-| `store/` | Chrome Web Store listing text, privacy policy, and the packaged zip |
+ToxiGuard works out of the box with its built-in settings. To change them, open **Extension options**:
+
+| Setting | Default | What it does |
+|---|---|---|
+| Warn me about | All toxic comments | Which toxic comments trigger a warning. Choose **Only toxicity directed at another contributor** to skip the warning for other toxic comments, such as swearing about the code or a tool |
+| OpenAI model | `gpt-5-nano` | Model that writes the suggestion |
+| Reasoning effort | `low` | Choose **none** for models without reasoning (e.g. `gpt-4.1-mini`) |
+| Toxicity threshold | `0.35` | Score (0–1) at which a comment is flagged; lower is stricter |
+| Contributor-target threshold | `0.5` | Score at which a flagged comment is marked as aimed at a contributor |
+| Toxic-language model | `quest-lab/oss-toxicity-roberta` | Hugging Face id of the in-browser toxicity classifier |
+| Contributor-target model | `quest-lab/oss-contributor-target-roberta` | Hugging Face id of the in-browser contributor-target classifier |
+| Suggestion prompt | built-in | Open **Suggestion prompt** to edit the instructions sent to OpenAI |
+
+Your prompt replaces the built-in one; the reply is still returned as a suggestion plus a short reason, and
+suggestions much longer than the original are discarded. **Restore built-in prompt** and **Reset all to defaults**
+bring back the defaults (your API key is kept). All defaults live in
+[`extension/defaults.js`](extension/defaults.js).
 
 ## Privacy
 
